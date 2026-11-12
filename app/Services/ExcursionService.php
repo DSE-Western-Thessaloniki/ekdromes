@@ -486,7 +486,8 @@ class ExcursionService
         if ($excursion->eidos_ekdromis === 'Σχολικός Περίπατος' ||
             $excursion->eidos_ekdromis === 'Μετακίνηση εκπαιδευτικών με πρόγραμμα ERASMUS+' ||
             $excursion->eidos_ekdromis === 'Εκπαιδευτικές επισκέψεις στο εξωτερικό στο πλαίσιο ευρωπαϊκών προγραμμάτων, διεθνών προγραμμάτων και λοιπών εκπαιδευτικών δράσεων' ||
-            $excursion->eidos_ekdromis === 'Εκπαιδευτική εκδρομή στο εξωτερικό') {
+            $excursion->eidos_ekdromis === 'Εκπαιδευτική εκδρομή στο εξωτερικό' ||
+            $excursion->eidos_ekdromis === 'Πολυήμερη τελευταίας τάξης στο εξωτερικό') {
             return true;
         }
 
