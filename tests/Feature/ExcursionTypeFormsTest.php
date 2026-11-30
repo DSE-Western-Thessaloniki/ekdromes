@@ -7,6 +7,8 @@ use App\Models\School;
 use App\Models\SchoolYear;
 use App\Services\ExcursionFieldMap;
 use App\Services\ExcursionService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Subfission\Cas\Middleware\CASAuth;
 
 beforeEach(function (): void {
@@ -85,6 +87,109 @@ it('renders submitted excursions as read-only and hides the save button', functi
     $response->assertSee('disabled  class="min-w-0"', false);
     $response->assertSee('Θεσσαλονίκη');
     $response->assertDontSee('Αποθήκευση Αλλαγών');
+});
+
+it('hides the file uploader for submitted excursions', function (): void {
+    $excursion = Excursion::create([
+        'school_year_id' => $this->year->id,
+        'school_id' => $this->school->id,
+        'kodikos_sxoleiou' => $this->school->kodikos_sxoleiou,
+        'eidos_ekdromis' => 'Σχολικός Περίπατος',
+        'proorismos' => 'Θεσσαλονίκη',
+        'hmera_ekdromis_anaxorisis' => '2026-11-05',
+        'status' => ExcursionStatus::SUBMITTED,
+    ]);
+
+    $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+        ->withSession(['school' => $this->school])
+        ->get(route('excursion.files', $excursion));
+
+    $response->assertOk();
+    $response->assertDontSee('fileUploader(', false);
+    $response->assertDontSee('Επιπλέον Αρχεία');
+    $response->assertSee('Δεν είναι δυνατή η προσθήκη ή αλλαγή αρχείων.');
+});
+
+it('rejects uploads to submitted excursions without storing the file', function (): void {
+    $excursion = Excursion::create([
+        'school_year_id' => $this->year->id,
+        'school_id' => $this->school->id,
+        'kodikos_sxoleiou' => $this->school->kodikos_sxoleiou,
+        'eidos_ekdromis' => 'Σχολικός Περίπατος',
+        'proorismos' => 'Θεσσαλονίκη',
+        'hmera_ekdromis_anaxorisis' => '2026-11-05',
+        'status' => ExcursionStatus::SUBMITTED,
+    ]);
+    $uploadRoot = sys_get_temp_dir().'/ekdromes-uploads-'.bin2hex(random_bytes(8));
+    config(['ekdromes.arxeia_path' => $uploadRoot]);
+
+    try {
+        $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+            ->withSession(['school' => $this->school, 'cas_model_category' => 'school'])
+            ->post(route('excursion.upload-file', $excursion), [
+                'file' => UploadedFile::fake()->create('attachment.txt', 1, 'text/plain'),
+            ]);
+
+        $response->assertForbidden();
+        $this->assertFileDoesNotExist($uploadRoot.'/2026_2027/1901000/'.$excursion->id.'U_attachment.txt');
+    } finally {
+        File::deleteDirectory($uploadRoot);
+    }
+});
+
+it('hides another school’s excursion from file upload requests', function (): void {
+    $otherSchool = School::create([
+        'school_year_id' => $this->year->id,
+        'kodikos_sxoleiou' => '1902000',
+        'typos_sxoleiou' => 'ΓΥΜΝΑΣΙΟ',
+        'displayname' => 'Άλλο Γυμνάσιο',
+        'phonenumbers' => '2310000001',
+        'email' => 'other-school@example.com',
+    ]);
+    $excursion = Excursion::create([
+        'school_year_id' => $this->year->id,
+        'school_id' => $otherSchool->id,
+        'kodikos_sxoleiou' => $otherSchool->kodikos_sxoleiou,
+        'eidos_ekdromis' => 'Σχολικός Περίπατος',
+        'proorismos' => 'Θεσσαλονίκη',
+        'hmera_ekdromis_anaxorisis' => '2026-11-05',
+        'status' => 'ΠΡΟΣΩΡΙΝΑ ΑΠΟΘΗΚΕΥΜΕΝΗ',
+    ]);
+
+    $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+        ->withSession(['school' => $this->school, 'cas_model_category' => 'school'])
+        ->post(route('excursion.upload-file', $excursion), [
+            'file' => UploadedFile::fake()->create('attachment.txt', 1, 'text/plain'),
+        ]);
+
+    $response->assertNotFound();
+});
+
+it('allows a school to upload a file to its draft excursion', function (): void {
+    $excursion = Excursion::create([
+        'school_year_id' => $this->year->id,
+        'school_id' => $this->school->id,
+        'kodikos_sxoleiou' => $this->school->kodikos_sxoleiou,
+        'eidos_ekdromis' => 'Σχολικός Περίπατος',
+        'proorismos' => 'Θεσσαλονίκη',
+        'hmera_ekdromis_anaxorisis' => '2026-11-05',
+        'status' => 'ΠΡΟΣΩΡΙΝΑ ΑΠΟΘΗΚΕΥΜΕΝΗ',
+    ]);
+    $uploadRoot = sys_get_temp_dir().'/ekdromes-uploads-'.bin2hex(random_bytes(8));
+    config(['ekdromes.arxeia_path' => $uploadRoot]);
+
+    try {
+        $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+            ->withSession(['school' => $this->school, 'cas_model_category' => 'school'])
+            ->post(route('excursion.upload-file', $excursion), [
+                'file' => UploadedFile::fake()->create('attachment.txt', 1, 'text/plain'),
+            ]);
+
+        $response->assertRedirect(route('excursion.files', $excursion));
+        $this->assertFileExists($uploadRoot.'/2026_2027/1901000/'.$excursion->id.'U_attachment.txt');
+    } finally {
+        File::deleteDirectory($uploadRoot);
+    }
 });
 
 it('rejects update requests for submitted excursions without changing their data', function (): void {

@@ -132,8 +132,17 @@ class ExcursionController extends Controller
         return view('excursion.files', ['excursion' => $excursion, 'files' => $files]);
     }
 
-    public function uploadFile(Request $request, Excursion $excursion)
+    public function uploadFile(Request $request, Excursion $excursion): RedirectResponse
     {
+        if (
+            Session::get('cas_model_category') !== 'user' &&
+            SchoolService::getActiveSchool()?->id !== $excursion->school_id
+        ) {
+            abort(404);
+        }
+
+        abort_unless($excursion->isDraft(), 403);
+
         $request->validate([
             'file' => 'required|file|max:10240|mimes:xlsx,xls,doc,docx,pdf,txt',
         ]);
