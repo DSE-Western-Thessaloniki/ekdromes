@@ -45,7 +45,8 @@
 
         <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div class="overflow-x-auto p-4 sm:p-6">
-                <table id="usersTable" aria-label="Διαχειριστές εφαρμογής" class="admin-list-table w-full text-left">
+                <table id="usersTable" aria-label="Διαχειριστές εφαρμογής"
+                    class="admin-list-table responsive-table w-full text-left">
                     <thead>
                         <tr class="bg-gray-100">
                             <th scope="col">Ονοματεπώνυμο</th>
@@ -56,9 +57,9 @@
                     <tbody>
                         @foreach ($users as $user)
                             <tr class="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-blue-50">
-                                <td>{{ $user->name }}</td>
-                                <td>{{ $user->email }}</td>
-                                <td class="whitespace-nowrap">
+                                <td data-label="Ονοματεπώνυμο">{{ $user->name }}</td>
+                                <td data-label="Email">{{ $user->email }}</td>
+                                <td class="whitespace-nowrap" data-label="Ενέργειες">
                                     @if ($users->count() > 1)
                                         <form action="{{ route('admin.users.destroy', $user) }}" method="POST"
                                             onsubmit="return confirm('Να διαγραφεί ο διαχειριστής;')">

@@ -13,7 +13,7 @@
 
     <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="admin-list-table w-full min-w-[48rem] text-left" aria-label="Είδη σχολικών εκδρομών">
+            <table class="admin-list-table responsive-table w-full text-left" aria-label="Είδη σχολικών εκδρομών">
                 <thead>
                     <tr>
                         <th scope="col">αα</th>
@@ -26,21 +26,21 @@
                 <tbody>
                     @foreach ($types as $key => $type)
                         <tr class="transition-colors">
-                            <td>{{ $loop->iteration }}</td>
-                            <td>
+                            <td data-label="αα">{{ $loop->iteration }}</td>
+                            <td data-label="Τίτλος">
                                 <a class="inline-flex items-center rounded-md bg-brand px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                     href="{{ route('excursion.create', ['excursionType' => $key]) }}">{{ $key }}
                                     {{ $type['category'] }}</a>
                             </td>
-                            <td>
+                            <td data-label="Είδη σχολικών μονάδων">
                                 @foreach ($type['school_types'] as $school_type)
                                     {{ $school_type }}@if (!$loop->last)
                                         <br>
                                     @endif
                                 @endforeach
                             </td>
-                            <td>{{ $type['legislation'] }}</td>
-                            <td>
+                            <td data-label="Νομοθεσία">{{ $type['legislation'] }}</td>
+                            <td data-label="Αρχεία οδηγιών/νομοθεσίας">
                                 @forelse ($type['legislation_files']() as $file)
                                     <a class="inline-flex items-center gap-2 text-brand hover:underline"
                                         href="{{ str_replace('+', '%2B', Storage::disk('public')->url($file)) }}"
