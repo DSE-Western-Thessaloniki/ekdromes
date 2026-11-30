@@ -1,4 +1,5 @@
 import DataTable from "datatables.net-dt";
+import "datatables.net-responsive-dt";
 import { ExcursionRow } from "./types/ExcursionRow";
 
 function initAdminTable(table: HTMLTableElement): void {
@@ -90,10 +91,10 @@ function initAdminTable(table: HTMLTableElement): void {
       },
     ],
     order: [[0, "desc"]],
+    responsive: true,
     pagingType: "full_numbers",
     pageLength: 10,
     lengthMenu: [10, 20, 30, 50],
-    scrollX: true,
     language: {
       paginate: {
         next: "Επόμενο",
@@ -186,10 +187,10 @@ function initSchoolTable(table: HTMLTableElement): void {
       },
     ],
     order: [[0, "desc"]],
+    responsive: true,
     pagingType: "full_numbers",
     pageLength: 10,
     lengthMenu: [10, 20, 30, 50],
-    scrollX: true,
     language: {
       paginate: {
         next: "Επόμενο",

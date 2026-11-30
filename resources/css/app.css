@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'datatables.net-dt/css/dataTables.dataTables.min.css';
+@import 'datatables.net-responsive-dt/css/responsive.dataTables.min.css';
 @import '@fortawesome/fontawesome-free/css/fontawesome.css';
 @import '@fortawesome/fontawesome-free/css/brands.css';
 @import '@fortawesome/fontawesome-free/css/solid.css';
