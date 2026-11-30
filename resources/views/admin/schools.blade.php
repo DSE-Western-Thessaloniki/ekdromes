@@ -122,7 +122,8 @@
 
         <section class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div class="overflow-x-auto p-4 sm:p-6">
-                <table id="schoolsTable" aria-label="Σχολικές μονάδες" class="admin-list-table w-full text-left">
+                <table id="schoolsTable" aria-label="Σχολικές μονάδες"
+                    class="admin-list-table responsive-table w-full text-left">
                     <thead>
                         <tr class="bg-gray-100">
                             <th scope="col">Κωδικός</th>
@@ -136,12 +137,12 @@
                     <tbody>
                         @forelse($schools as $school)
                             <tr class="transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-blue-50">
-                                <td class="whitespace-nowrap">{{ $school->kodikos_sxoleiou }}</td>
-                                <td class="whitespace-nowrap">{{ $school->typos_sxoleiou }}</td>
-                                <td>{{ $school->displayname }}</td>
-                                <td class="whitespace-nowrap">{{ $school->phonenumbers }}</td>
-                                <td>{{ $school->email }}</td>
-                                <td class="whitespace-nowrap">
+                                <td class="whitespace-nowrap" data-label="Κωδικός">{{ $school->kodikos_sxoleiou }}</td>
+                                <td class="whitespace-nowrap" data-label="Τύπος">{{ $school->typos_sxoleiou }}</td>
+                                <td data-label="Επωνυμία">{{ $school->displayname }}</td>
+                                <td class="whitespace-nowrap" data-label="Τηλέφωνο">{{ $school->phonenumbers }}</td>
+                                <td data-label="Email">{{ $school->email }}</td>
+                                <td class="whitespace-nowrap" data-label="Ενέργειες">
                                     @if ($school->excursions_count === 0)
                                         <form action="{{ route('admin.schools.destroy', $school) }}" method="POST"
                                             onsubmit="return confirm('Να διαγραφεί η σχολική μονάδα;')">

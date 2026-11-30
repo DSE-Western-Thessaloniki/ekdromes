@@ -45,7 +45,7 @@
                 <h4 class="font-semibold text-lg">Λίστα Εκδρομών (σύνολο: {{ $excursions->count() }})</h4>
             </div>
             <div class="overflow-x-auto">
-                <table class="admin-list-table w-full" aria-label="Εκδρομές σχολικής μονάδας">
+                <table class="admin-list-table responsive-table w-full" aria-label="Εκδρομές σχολικής μονάδας">
                     <thead>
                         <tr class="bg-gray-100 border-b">
                             <th scope="col" class="whitespace-nowrap">αα</th>
@@ -61,15 +61,15 @@
                     <tbody>
                         @forelse($excursions as $index => $excursion)
                             <tr class="border-b border-gray-100 transition-colors odd:bg-white even:bg-gray-50/50 hover:bg-blue-50">
-                                <td class="whitespace-nowrap">{{ $index + 1 }}</td>
-                                <td>
+                                <td class="whitespace-nowrap" data-label="αα">{{ $index + 1 }}</td>
+                                <td data-label="Είδος Εκδρομής">
                                     <span title="{{ $excursion->eidos_ekdromis }}" class="truncate block">
                                         {{ \Illuminate\Support\Str::limit($excursion->eidos_ekdromis, 20) }}
                                     </span>
                                 </td>
-                                <td>{{ $excursion->proorismos ?? '-' }}</td>
-                                <td class="whitespace-nowrap">{{ $excursion->ar_mathiton ?? '-' }}</td>
-                                <td>
+                                <td data-label="Προορισμός">{{ $excursion->proorismos ?? '-' }}</td>
+                                <td class="whitespace-nowrap" data-label="Αρ. Μαθητών">{{ $excursion->ar_mathiton ?? '-' }}</td>
+                                <td data-label="Κατάσταση">
                                     @if ($excursion->isSubmitted())
                                         <span
                                             class="inline-flex whitespace-nowrap rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
@@ -86,15 +86,15 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="whitespace-nowrap">{{ $excursion->ar_prot ?? '-' }}</td>
-                                <td class="whitespace-nowrap">
+                                <td class="whitespace-nowrap" data-label="Αρ. Πρωτ.">{{ $excursion->ar_prot ?? '-' }}</td>
+                                <td class="whitespace-nowrap" data-label="Ημερομηνία">
                                     @if ($excursion->submit_datetime)
                                         {{ $excursion->submit_datetime->format('d-m-Y') }}
                                     @else
                                         -
                                     @endif
                                 </td>
-                                <td class="text-center">
+                                <td class="text-center" data-label="Ενέργειες">
                                     <a href="{{ route('excursion.edit', $excursion) }}"
                                         class="inline-flex items-center justify-center rounded-md border border-brand/20 px-3 py-1.5 text-sm font-medium text-brand transition hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                                         Προβολή
