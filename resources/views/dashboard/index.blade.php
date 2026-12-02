@@ -31,4 +31,6 @@
             </div>
         </div>
     </div>
+    <a href="{{ route('excursion.create') }}"
+        class="btn-success fixed right-6 bottom-6 rounded-full px-6 py-4 text-xl shadow-2xl border-2 md:hidden">+</a>
 </x-layouts.app>

@@ -91,7 +91,8 @@
                             <tbody>
                                 @foreach ($files as $file)
                                     <tr class="hover:bg-gray-50">
-                                        <td class="border px-4 py-2" data-label="Όνομα αρχείου">{{ $file['original_name'] }}</td>
+                                        <td class="border px-4 py-2" data-label="Όνομα αρχείου">
+                                            {{ $file['original_name'] }}</td>
                                         <td class="border px-4 py-2" data-label="Τύπος">
                                             @if ($file['type'] === 'F')
                                                 <span
@@ -107,27 +108,33 @@
                                                     class="inline-block bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">Χρήστη</span>
                                             @endif
                                         </td>
-                                        <td class="border px-4 py-2" data-label="Μέγεθος">{{ number_format($file['size'] / 1024, 1) }} KB
+                                        <td class="border px-4 py-2" data-label="Μέγεθος">
+                                            {{ number_format($file['size'] / 1024, 1) }} KB
                                         </td>
                                         <td class="border px-4 py-2" data-label="Ενέργειες">
-                                            <a href="{{ route('excursion.download-file', [$excursion, $file['name']]) }}"
-                                                class="inline-block bg-brand text-white px-3 py-1 rounded text-sm hover:bg-brand-dark"
-                                                title="Λήψη">
-                                                <i class="fas fa-download"></i>
-                                            </a>
-                                            @if (!in_array($file['type'], ['F', 'A']))
-                                                <form
-                                                    action="{{ route('excursion.delete-file', [$excursion, $file['name']]) }}"
-                                                    method="POST" class="inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="inline-block bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600"
-                                                        onclick="return confirm('Διαγραφή αρχείου;')" title="Διαγραφή">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                            <div class="flex gap-4">
+                                                <a href="{{ route('excursion.download-file', [$excursion, $file['name']]) }}"
+                                                    class="inline-block bg-brand text-white px-3 py-1 rounded text-sm hover:bg-brand-dark"
+                                                    title="Λήψη">
+                                                    <i class="fas fa-download"></i>
+                                                    <span class="sm:hidden">Λήψη</span>
+                                                </a>
+                                                @if (!in_array($file['type'], ['F', 'A']))
+                                                    <form
+                                                        action="{{ route('excursion.delete-file', [$excursion, $file['name']]) }}"
+                                                        method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="inline-block bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600"
+                                                            onclick="return confirm('Διαγραφή αρχείου;')"
+                                                            title="Διαγραφή">
+                                                            <i class="fas fa-trash"></i>
+                                                            <span class="sm:hidden">Διαγραφή</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
