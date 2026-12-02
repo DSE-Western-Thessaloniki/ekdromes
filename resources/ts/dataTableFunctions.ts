@@ -76,7 +76,8 @@ function initAdminTable(table: HTMLTableElement): void {
         searchable: false,
         render: function (data: number, _type: unknown, row: ExcursionRow) {
           const viewLink = `<a href="${route("excursion.edit", data)}" class="table-action" title="Προβολή" aria-label="Προβολή εκδρομής"><i class="fas fa-eye" aria-hidden="true"></i></a>`;
-          if (!row.isDraft) return `<div class="table-actions">${viewLink}</div>`;
+          if (!row.isDraft)
+            return `<div class="table-actions md:text-2xl md:gap-4">${viewLink}</div>`;
 
           const form = document.createElement("form");
           form.method = "POST";
@@ -86,7 +87,7 @@ function initAdminTable(table: HTMLTableElement): void {
             <input type="hidden" name="_token" value="${csrfToken || ""}">
             <button type="submit" class="table-action table-action-danger" title="Ακύρωση/Διαγραφή" aria-label="Ακύρωση ή διαγραφή εκδρομής"><i class="far fa-circle-xmark" aria-hidden="true"></i></button>`;
 
-          return `<div class="table-actions">${viewLink}${form.outerHTML}</div>`;
+          return `<div class="table-actions md:text-2xl md:gap-4">${viewLink}${form.outerHTML}</div>`;
         },
       },
     ],
@@ -176,7 +177,7 @@ function initSchoolTable(table: HTMLTableElement): void {
         orderable: false,
         searchable: false,
         render: function (data: number, _type: unknown, row: ExcursionRow) {
-          let html = `<div class="table-actions"><a href="${route("excursion.edit", data)}" class="table-action" title="Επεξεργασία" aria-label="Επεξεργασία εκδρομής"><i class="fas fa-edit" aria-hidden="true"></i></a>`;
+          let html = `<div class="table-actions text-2xl flex justify-between sm:space-x-4"><a href="${route("excursion.edit", data)}" class="table-action" title="Επεξεργασία" aria-label="Επεξεργασία εκδρομής"><i class="fas fa-edit" aria-hidden="true"></i></a>`;
           // TODO -v Έλεγξε αν υπάρχει σύνδεσμος για τα αρχεία και στην αρχική εφαρμογή
           html += `<a href="${route("excursion.files", data)}" class="table-action" title="Αρχεία" aria-label="Αρχεία εκδρομής"><i class="fas fa-folder-open" aria-hidden="true"></i></a>`;
           if (row.isDraft) {
