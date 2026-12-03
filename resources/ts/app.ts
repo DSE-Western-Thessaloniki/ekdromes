@@ -1,5 +1,5 @@
 import Alpine from "alpinejs";
-import { initAdminTable, initSchoolTable } from "./dataTableFunctions";
+import { initExcursionLists } from "./excursionLists";
 import { fileUploader } from "./fileUploader";
 
 window.Alpine = Alpine;
@@ -103,19 +103,5 @@ function initUnsavedChangesGuard(): void {
 
 document.addEventListener("DOMContentLoaded", function () {
   initUnsavedChangesGuard();
-
-  const adminTable = document.getElementById(
-    "ekdromesTable",
-  ) as HTMLTableElement | null;
-  if (adminTable) {
-    initAdminTable(adminTable);
-    return;
-  }
-
-  const schoolTable = document.getElementById(
-    "excursionsTable",
-  ) as HTMLTableElement | null;
-  if (schoolTable) {
-    initSchoolTable(schoolTable);
-  }
+  initExcursionLists();
 });
