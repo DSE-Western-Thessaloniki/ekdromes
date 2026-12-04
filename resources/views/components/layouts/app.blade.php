@@ -64,8 +64,8 @@
                 <!-- Mobile menu button -->
                 <div class="md:hidden">
                     <button type="button" x-ref="mobileMenuButton" @click="open = !open" @keydown.escape="open = false"
-                        aria-controls="mobile-navigation"
-                        :aria-expanded="open.toString()" :aria-label="open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'"
+                        aria-controls="mobile-navigation" :aria-expanded="open.toString()"
+                        :aria-label="open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'"
                         class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
@@ -237,7 +237,7 @@
                     <form action="{{ route('admin.clear-school') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit"
-                            class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 sm:w-auto">
+                            class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 sm:w-auto cursor-pointer">
                             Καθαρισμός Επιλογής
                         </button>
                     </form>
