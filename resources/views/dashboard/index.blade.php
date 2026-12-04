@@ -65,6 +65,8 @@
                             aria-label="Προηγούμενη σελίδα"
                             class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angle-left" aria-hidden="true"></i></button>
+                        <div data-page-numbers role="group" aria-label="Αριθμοί σελίδων"
+                            class="hidden items-center gap-1 md:flex"></div>
                         <button type="button" data-page-next title="Επόμενη σελίδα" aria-label="Επόμενη σελίδα"
                             class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
