@@ -63,8 +63,9 @@
 
                 <!-- Mobile menu button -->
                 <div class="md:hidden">
-                    <button type="button" @click="open = !open" aria-controls="mobile-navigation"
-                        :aria-expanded="open.toString()" :aria-label="open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'"
+                    <button type="button" x-ref="mobileMenuButton" @click="open = !open" @keydown.escape="open = false"
+                        aria-controls="mobile-navigation" :aria-expanded="open.toString()"
+                        :aria-label="open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού'"
                         class="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-white transition-colors hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <i class="fas fa-bars text-xl"></i>
                     </button>
@@ -147,44 +148,76 @@
             </div>
 
             <!-- Mobile menu -->
-            <div x-show="open" x-transition:enter="transition ease-out duration-200"
+            <div x-cloak x-show="open" x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 transform -translate-y-2"
                 x-transition:enter-end="opacity-100 transform translate-y-0"
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 transform translate-y-0"
                 x-transition:leave-end="opacity-0 transform -translate-y-2" id="mobile-navigation"
-                class="md:hidden space-y-1 pb-4" @click.away="open = false">
+                class="space-y-1 pb-4 md:hidden" @click.outside="open = false"
+                @keydown.escape="open = false; $refs.mobileMenuButton.focus()">
                 @session('cas_model_category')
                     <a href="{{ Session::get('cas_model_category') === 'user' ? route('admin.index') : route('dashboard') }}"
-                        class="block text-white hover:text-brand-light px-3 py-2 rounded-md text-base font-medium"><i
-                            class="fas fa-home mr-2"></i>Αρχική</a>
+                        class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <i class="fas fa-home mr-2" aria-hidden="true"></i>Αρχική
+                    </a>
                     <a href="{{ route('info') }}"
-                        class="text-white hover:text-brand-light px-3 py-2 rounded-md text-sm font-medium"><i
-                            class="fas fa-info-circle mr-2"></i>Οδηγίες</a>
+                        class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        <i class="fas fa-info-circle mr-2" aria-hidden="true"></i>Οδηγίες
+                    </a>
                     @if ($isAdmin)
+                        <a href="{{ route('admin.option.index') }}"
+                            class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <i class="fas fa-cogs mr-2" aria-hidden="true"></i>Ρυθμίσεις
+                        </a>
                         <a href="{{ route('admin.schools') }}"
                             class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <i class="fas fa-school mr-2"></i>Σχολικές μονάδες
+                            <i class="fas fa-school mr-2" aria-hidden="true"></i>Σχολικές μονάδες
                         </a>
                         <a href="{{ route('admin.users.index') }}"
                             class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <i class="fas fa-users mr-2"></i>Διαχειριστές
+                            <i class="fas fa-users mr-2" aria-hidden="true"></i>Διαχειριστές
+                        </a>
+                        @if ($selectedSchool)
+                            <a href="{{ route('excursion.create') }}"
+                                class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                <i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Νέα Εκδρομή
+                            </a>
+                        @endif
+                    @else
+                        <a href="{{ route('excursion.create') }}"
+                            class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <i class="fas fa-plus-circle mr-2" aria-hidden="true"></i>Νέα Εκδρομή
                         </a>
                     @endif
-                    <a href="{{ route('excursion.create') }}"
-                        class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><i
-                            class="fas fa-plus-circle mr-2"></i>Νέα
-                        Εκδρομή</a>
-                    <div class="border-t border-white/20 my-2"></div>
-                    <span class="block break-words px-3 py-2 text-sm text-white/80">
-                        {{ $currentYear['sxoliko_etos'] ?? '' }}
-                        @if ($currentSchool ?? null)
-                            - {{ $currentSchool->displayname }}
-                        @endif
-                    </span>
+                    <div class="my-2 border-t border-white/20"></div>
+                    @if ($isAdmin)
+                        <form method="POST" action="{{ route('admin.session-switch-year') }}" class="px-3 py-2">
+                            @csrf
+                            <label for="mobile-school-year-select"
+                                class="mb-1 block text-sm font-medium text-white/80">Σχολικό έτος</label>
+                            <select id="mobile-school-year-select" name="year_id" @change="$el.form.submit()"
+                                class="min-h-11 w-full rounded border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+                                @foreach ($schoolYears as $schoolYear)
+                                    <option value="{{ $schoolYear->id }}" @selected($schoolYear->id === ($currentYear['id'] ?? null))>
+                                        {{ $schoolYear->sxoliko_etos }} @if ($schoolYear->is_current)
+                                            (τρέχον)
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                        </form>
+                    @else
+                        <span class="block break-words px-3 py-2 text-sm text-white/80">
+                            {{ $currentYear['sxoliko_etos'] ?? '' }}
+                            @if ($currentSchool ?? null)
+                                - {{ $currentSchool->displayname }}
+                            @endif
+                        </span>
+                    @endif
                     <a href="{{ route('logout') }}"
                         class="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium text-white hover:bg-white/10 hover:text-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                        <i class="fas fa-sign-out-alt"></i> Αποσύνδεση
+                        <i class="fas fa-sign-out-alt mr-2" aria-hidden="true"></i>Αποσύνδεση
                     </a>
                 @endsession
             </div>
@@ -204,7 +237,7 @@
                     <form action="{{ route('admin.clear-school') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit"
-                            class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 sm:w-auto">
+                            class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 sm:w-auto cursor-pointer">
                             Καθαρισμός Επιλογής
                         </button>
                     </form>

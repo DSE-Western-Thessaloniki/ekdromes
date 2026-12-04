@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'datatables.net-dt/css/dataTables.dataTables.min.css';
 @import '@fortawesome/fontawesome-free/css/fontawesome.css';
 @import '@fortawesome/fontawesome-free/css/brands.css';
 @import '@fortawesome/fontawesome-free/css/solid.css';
@@ -8,6 +7,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../../resources/views/**/*.blade.php';
+@source '../ts/**/*.ts';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -80,51 +80,10 @@ a.btn-warning[href*="/excursion/wizard"] {
     @apply bg-gray-300 hover:bg-gray-400;
 }
 
-div.dt-container {
-    @apply text-sm text-gray-600;
-}
-
-div.dt-container div.dt-layout-row {
-    @apply flex-wrap items-center gap-3;
-}
-
-div.dt-container .dt-layout-cell {
-    @apply min-w-0;
-}
-
-div.dt-container .dt-search input,
-div.dt-container .dt-length select {
-    @apply rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm;
-}
-
-div.dt-container .dt-search input:focus,
-div.dt-container .dt-length select:focus {
-    @apply border-brand outline-none ring-2 ring-brand/20;
-}
-
-div.dt-container .dt-search input {
-    @apply max-w-full;
-}
-
-div.dt-container .dt-paging .dt-paging-button {
-    @apply rounded-md border border-transparent px-2 py-1.5 text-sm text-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-3;
-}
-
-div.dt-container .dt-paging .dt-paging-button.current {
-    @apply border-brand bg-brand text-white;
-    color: #fff !important;
-}
-
-div.dt-container .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) {
-    @apply border-gray-200 bg-gray-100 text-gray-900;
-}
-
-table.dataTable thead > tr > th,
 table.admin-list-table thead > tr > th {
     @apply whitespace-nowrap border-b border-gray-200 bg-gray-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-600;
 }
 
-table.dataTable tbody > tr > td,
 table.admin-list-table tbody > tr > td {
     @apply border-b border-gray-100 px-4 py-3 align-middle text-sm text-gray-700;
 }
@@ -133,9 +92,46 @@ table.admin-list-table tbody > tr:nth-child(even) > * {
     @apply bg-gray-50/60;
 }
 
-table.dataTable tbody > tr:hover > *,
 table.admin-list-table tbody > tr:hover > * {
     @apply bg-blue-50;
+}
+
+@media (max-width: 639px) {
+    table.responsive-table {
+        @apply block w-full;
+    }
+
+    table.responsive-table thead {
+        @apply sr-only;
+    }
+
+    table.responsive-table tbody {
+        @apply grid gap-3;
+    }
+
+    table.responsive-table tbody > tr {
+        @apply block overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm;
+    }
+
+    table.responsive-table tbody > tr > td {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+        @apply gap-3 border-b border-gray-100 px-3 py-3 text-left;
+        overflow-wrap: anywhere;
+    }
+
+    table.responsive-table tbody > tr > td::before {
+        content: attr(data-label);
+        @apply text-xs font-semibold uppercase tracking-wide text-gray-500;
+    }
+
+    table.responsive-table tbody > tr > td[colspan] {
+        display: block;
+    }
+
+    table.responsive-table tbody > tr > td[colspan]::before {
+        content: none;
+    }
 }
 
 .table-actions {
@@ -154,24 +150,11 @@ table.admin-list-table tbody > tr:hover > * {
     @apply border-red-200 text-red-700 hover:border-red-600 hover:bg-red-600 hover:text-white focus-visible:outline-red-700;
 }
 
-@media (max-width: 639px) {
-    div.dt-container div.dt-layout-row {
-        @apply flex-col items-stretch;
-    }
-
-    div.dt-container .dt-layout-cell {
-        @apply w-full;
-    }
-
-    div.dt-container .dt-search {
-        @apply flex flex-wrap items-center gap-2;
-    }
-
-    div.dt-container .dt-search input {
-        @apply w-full;
-    }
-
-    div.dt-container .dt-paging {
-        @apply overflow-x-auto;
-    }
+[data-excursion-list] [data-table-head] > th {
+    @apply whitespace-nowrap px-4 py-3 text-left;
 }
+
+[data-excursion-list] [data-table-body] > tr > td {
+    @apply border-b border-gray-100 px-4 py-3 align-middle;
+}
+

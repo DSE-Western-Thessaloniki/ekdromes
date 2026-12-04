@@ -8,7 +8,7 @@
                 - {{ $excursion->eidos_ekdromis }}
             </h3>
         </div>
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
             <p class="pb-4">Τα παρακάτω αρχεία
                 @if ($excursion->isSubmitted())
                     έχουν υποβληθεί στη ΔΔΕ. Δεν είναι δυνατή η προσθήκη ή αλλαγή αρχείων στο σύστημα.
@@ -79,7 +79,7 @@
                 <h4 class="text-lg font-semibold mb-3">Υπάρχοντα Αρχεία</h4>
                 @if (count($files) > 0)
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
+                        <table class="responsive-table w-full border-collapse text-left">
                             <thead>
                                 <tr class="bg-gray-100">
                                     <th class="px-4 py-2 border">Όνομα Αρχείου</th>
@@ -91,8 +91,9 @@
                             <tbody>
                                 @foreach ($files as $file)
                                     <tr class="hover:bg-gray-50">
-                                        <td class="px-4 py-2 border">{{ $file['original_name'] }}</td>
-                                        <td class="px-4 py-2 border">
+                                        <td class="border px-4 py-2" data-label="Όνομα αρχείου">
+                                            {{ $file['original_name'] }}</td>
+                                        <td class="border px-4 py-2" data-label="Τύπος">
                                             @if ($file['type'] === 'F')
                                                 <span
                                                     class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">(Δημιουργήθηκε
@@ -107,27 +108,33 @@
                                                     class="inline-block bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full">Χρήστη</span>
                                             @endif
                                         </td>
-                                        <td class="px-4 py-2 border">{{ number_format($file['size'] / 1024, 1) }} KB
+                                        <td class="border px-4 py-2" data-label="Μέγεθος">
+                                            {{ number_format($file['size'] / 1024, 1) }} KB
                                         </td>
-                                        <td class="px-4 py-2 border">
-                                            <a href="{{ route('excursion.download-file', [$excursion, $file['name']]) }}"
-                                                class="inline-block bg-brand text-white px-3 py-1 rounded text-sm hover:bg-brand-dark"
-                                                title="Λήψη">
-                                                <i class="fas fa-download"></i>
-                                            </a>
-                                            @if (!in_array($file['type'], ['F', 'A']))
-                                                <form
-                                                    action="{{ route('excursion.delete-file', [$excursion, $file['name']]) }}"
-                                                    method="POST" class="inline">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit"
-                                                        class="inline-block bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600"
-                                                        onclick="return confirm('Διαγραφή αρχείου;')" title="Διαγραφή">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
+                                        <td class="border px-4 py-2" data-label="Ενέργειες">
+                                            <div class="flex gap-4">
+                                                <a href="{{ route('excursion.download-file', [$excursion, $file['name']]) }}"
+                                                    class="inline-block bg-brand text-white px-3 py-1 rounded text-sm hover:bg-brand-dark"
+                                                    title="Λήψη">
+                                                    <i class="fas fa-download"></i>
+                                                    <span class="sm:hidden">Λήψη</span>
+                                                </a>
+                                                @if (!in_array($file['type'], ['F', 'A']))
+                                                    <form
+                                                        action="{{ route('excursion.delete-file', [$excursion, $file['name']]) }}"
+                                                        method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit"
+                                                            class="inline-block bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600"
+                                                            onclick="return confirm('Διαγραφή αρχείου;')"
+                                                            title="Διαγραφή">
+                                                            <i class="fas fa-trash"></i>
+                                                            <span class="sm:hidden">Διαγραφή</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -143,9 +150,9 @@
 
             <!-- Actions -->
             <hr class="my-6 border-gray-200">
-            <div class="flex justify-between">
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                 <a href="{{ route('excursion.edit', $excursion) }}"
-                    class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400">
+                    class="inline-flex min-h-11 items-center justify-center rounded bg-gray-300 px-4 py-2 text-center text-gray-700 hover:bg-gray-400 sm:w-auto">
                     <i class="fas fa-arrow-left"></i> Επιστροφή
                 </a>
                 @php
@@ -153,16 +160,16 @@
                 @endphp
                 @unless ($excursion->isSubmitted())
                     <button type="button" command="show-modal" commandfor="submit_excursion"
-                        class="btn btn-danger">Οριστική
+                        class="btn btn-danger min-h-11 w-full sm:w-auto">Οριστική
                         υποβολή ({{ $files_count }} {{ $files_count === 1 ? 'αρχείο' : 'αρχεία' }}) στη ΔΔΕ</button>
                 @endunless
             </div>
         </div>
-        <dialog id="submit_excursion" class="m-auto rounded-md">
+        <dialog id="submit_excursion" class="m-auto max-w-[calc(100vw-2rem)] rounded-md">
             <div class="font-extrabold bg-gray-300 rounded-t-md px-4 py-2">Επιβεβαίωση</div>
             <div class="p-4 space-y-4">
                 <p>Είστε σίγουροι; Δε γίνονται αλλαγές μετά την υποβολή.</p>
-                <div class="flex justify-between">
+                <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                     <button class="btn btn-gray" commandfor="submit_excursion" command="close">Όχι</button>
                     <form action="{{ route('excursion.submit', $excursion) }}" method="POST">
                         <button type="submit" class="btn btn-danger">Ναι</button>
