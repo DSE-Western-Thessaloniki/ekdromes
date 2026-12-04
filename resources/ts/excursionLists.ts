@@ -394,6 +394,58 @@ function updateSortIndicators(
     });
 }
 
+function renderPageNumbers(
+  container: HTMLElement,
+  currentPage: number,
+  lastPage: number,
+): void {
+  container.replaceChildren();
+  const windowSize = 5;
+  let firstVisiblePage = Math.max(1, currentPage - Math.floor(windowSize / 2));
+  let lastVisiblePage = Math.min(lastPage, firstVisiblePage + windowSize - 1);
+  firstVisiblePage = Math.max(1, lastVisiblePage - windowSize + 1);
+
+  const addPageButton = (page: number): void => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.pageNumber = String(page);
+    button.className =
+      page === currentPage
+        ? "grid size-10 place-items-center rounded border border-brand bg-brand text-sm font-semibold text-white"
+        : "grid size-10 place-items-center rounded border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+    button.textContent = String(page);
+    button.setAttribute("aria-label", `Σελίδα ${page}`);
+
+    if (page === currentPage) {
+      button.setAttribute("aria-current", "page");
+    }
+
+    container.append(button);
+  };
+
+  const addEllipsis = (): void => {
+    const ellipsis = document.createElement("span");
+    ellipsis.className = "px-1 text-sm text-gray-500";
+    ellipsis.textContent = "…";
+    ellipsis.setAttribute("aria-hidden", "true");
+    container.append(ellipsis);
+  };
+
+  if (firstVisiblePage > 1) {
+    addPageButton(1);
+    addEllipsis();
+  }
+
+  for (let page = firstVisiblePage; page <= lastVisiblePage; page += 1) {
+    addPageButton(page);
+  }
+
+  if (lastVisiblePage < lastPage) {
+    addEllipsis();
+    addPageButton(lastPage);
+  }
+}
+
 function renderRows(
   rows: ExcursionRow[],
   cards: HTMLElement,
@@ -487,6 +539,7 @@ function initializeList(root: HTMLElement): void {
   );
   const nextButton = root.querySelector<HTMLButtonElement>("[data-page-next]");
   const lastButton = root.querySelector<HTMLButtonElement>("[data-page-last]");
+  const pageNumbers = root.querySelector<HTMLElement>("[data-page-numbers]");
 
   if (
     !url ||
@@ -502,7 +555,8 @@ function initializeList(root: HTMLElement): void {
     !firstButton ||
     !previousButton ||
     !nextButton ||
-    !lastButton
+    !lastButton ||
+    !pageNumbers
   ) {
     return;
   }
@@ -536,6 +590,11 @@ function initializeList(root: HTMLElement): void {
     directionSelect.value = state.direction;
     pageSizeSelect.value = String(state.perPage);
     updateSortIndicators(tableHead, state);
+    renderPageNumbers(
+      pageNumbers,
+      pagination.current_page,
+      pagination.last_page,
+    );
   };
 
   const setStatus = (message: string, retry = false): void => {
@@ -674,6 +733,19 @@ function initializeList(root: HTMLElement): void {
   });
   lastButton.addEventListener("click", () => {
     state.page = lastPage;
+    void load();
+  });
+  pageNumbers.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      "[data-page-number]",
+    );
+    const page = Number(button?.dataset.pageNumber);
+
+    if (!button || !Number.isInteger(page) || page < 1 || page > lastPage) {
+      return;
+    }
+
+    state.page = page;
     void load();
   });
 
