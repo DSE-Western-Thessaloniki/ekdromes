@@ -59,17 +59,17 @@
                     <span data-page-summary class="text-sm text-gray-600" aria-live="polite"></span>
                     <div class="flex items-center gap-2">
                         <button type="button" data-page-first title="Πρώτη σελίδα" aria-label="Πρώτη σελίδα"
-                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40"><i
+                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angles-left" aria-hidden="true"></i></button>
                         <button type="button" data-page-previous title="Προηγούμενη σελίδα"
                             aria-label="Προηγούμενη σελίδα"
-                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40"><i
+                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angle-left" aria-hidden="true"></i></button>
                         <button type="button" data-page-next title="Επόμενη σελίδα" aria-label="Επόμενη σελίδα"
-                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40"><i
+                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angle-right" aria-hidden="true"></i></button>
                         <button type="button" data-page-last title="Τελευταία σελίδα" aria-label="Τελευταία σελίδα"
-                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40"><i
+                            class="grid size-10 place-items-center rounded border border-gray-300 bg-white text-gray-700 disabled:opacity-40 cursor-pointer"><i
                                 class="fa-solid fa-angles-right" aria-hidden="true"></i></button>
                     </div>
                 </nav>
