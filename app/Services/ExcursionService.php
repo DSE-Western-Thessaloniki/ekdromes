@@ -329,9 +329,9 @@ class ExcursionService
 
     public function getExcursionsQuery(?int $schoolId = null)
     {
-        return Excursion::where('school_year_id', $this->currentYear->id)
+        return Excursion::where('excursions.school_year_id', $this->currentYear->id)
             ->when($schoolId, function (Builder $query) use ($schoolId): void {
-                $query->where('school_id', $schoolId);
+                $query->where('excursions.school_id', $schoolId);
             })
             ->with('school');
     }

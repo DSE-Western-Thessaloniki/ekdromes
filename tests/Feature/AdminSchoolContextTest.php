@@ -295,6 +295,20 @@ class AdminSchoolContextTest extends TestCase
         $response->assertJsonPath('data.0.id', $this->excursion2->id);
     }
 
+    public function test_admin_search_sorts_excursions_by_school_name(): void
+    {
+        $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+            ->withSession(['cas_model_category' => 'user'])
+            ->postJson(route('api.excursion.search'), [
+                'sort' => 'school',
+                'direction' => 'asc',
+            ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('data.0.school.id', $this->school1->id);
+        $response->assertJsonPath('data.1.school.id', $this->school2->id);
+    }
+
     public function test_search_rejects_page_and_page_size_out_of_bounds(): void
     {
         $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
