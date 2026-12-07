@@ -5,6 +5,9 @@ use App\Models\Excursion;
 use App\Models\School;
 use App\Models\SchoolYear;
 use App\Services\ExcursionService;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
 use Illuminate\Support\Facades\Storage;
 use Subfission\Cas\Middleware\CASAuth;
 
@@ -67,7 +70,15 @@ it('renders one checkbox per article 11 title on the grouped form', function ():
 
     $response->assertOk();
     $response->assertSee('name="eidos_arthrou_11[]"', false);
-    expect(substr_count($response->getContent(), 'name="eidos_arthrou_11[]"'))
+    $document = new DOMDocument;
+    $previousErrorSetting = libxml_use_internal_errors(true);
+    $document->loadHTML('<?xml encoding="utf-8" ?>'.$response->getContent());
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousErrorSetting);
+
+    $inputs = (new DOMXPath($document))->query('//input[@name="eidos_arthrou_11[]"]');
+
+    expect($inputs->length)
         ->toBe(count(ExcursionService::ARTICLE_11_TYPES));
 });
 
@@ -178,7 +189,7 @@ it('lists the selected article 11 titles in the europ application view', functio
 
     expect($html)
         ->toContain(ExcursionService::ARTICLE_11_GENERAL_TITLE)
-        ->toContain('Συγκεκριμένες περιπτώσεις:')
+        ->toContain('Πλαίσιο μετακίνησης')
         ->toContain('Αδελφοποιήσεων')
         ->toContain('Προγραμμάτων διεθνών οργανισμών');
 });
@@ -201,10 +212,25 @@ it('keeps the stored article 11 titles checked on the edit form', function (): v
     $response->assertOk();
 
     $html = $response->getContent();
-    expect($html)->toContain('name="eidos_arthrou_11[]"')
-        ->and(preg_match('/value="Αδελφοποιήσεων"\s+checked/', $html))->toBe(1)
-        ->and(preg_match('/value="Προγραμμάτων διεθνών οργανισμών"\s+checked/', $html))->toBe(1)
-        ->and(preg_match('/value="Πιλοτικών προγραμμάτων[^"]*"\s+checked/', $html))->toBe(0);
+    $document = new DOMDocument;
+    $previousErrorSetting = libxml_use_internal_errors(true);
+    $document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previousErrorSetting);
+
+    $checkedInputs = (new DOMXPath($document))->query('//input[@type="checkbox" and @name="eidos_arthrou_11[]" and @checked]');
+    $checkedValues = [];
+    foreach ($checkedInputs as $input) {
+        if ($input instanceof DOMElement) {
+            $checkedValues[] = $input->getAttribute('value');
+        }
+    }
+
+    sort($checkedValues);
+    $expectedCheckedValues = ['Αδελφοποιήσεων', 'Προγραμμάτων διεθνών οργανισμών'];
+    sort($expectedCheckedValues);
+
+    expect($checkedValues)->toBe($expectedCheckedValues);
 });
 
 it('requires an article 11 title when updating a grouped excursion', function (): void {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\ExcursionFieldMap;
+use App\Services\ExcursionService;
 
 beforeEach(function (): void {
     $this->fieldMap = new ExcursionFieldMap;
@@ -8,9 +9,20 @@ beforeEach(function (): void {
 
 it('returns sections for every registered excursion type', function (): void {
     $types = [
-        'peripatos', 'hmerisiaxoris', 'pollesesjot', 'ekp_esoteriko',
-        'ekp_exotiko', 'programma_esoteriko', 'programma_exotiko',
-        'europ', 'erasmus1', 'erasmus2', 'adel', 'vouli', 'diagon', 'didaktikes',
+        'Σχολικός Περίπατος',
+        'Ημερήσια δίχως διανυκτέρευση',
+        'Πολυήμερη τελευταίας τάξης στο εσωτερικό',
+        'Πολυήμερη τελευταίας τάξης στο εξωτερικό',
+        'Εκπαιδευτική επίσκεψη μέσω προγράμματος(περιβαλλοντικό/πολιτισμικό) στο εσωτερικό',
+        'Εκπαιδευτικές επισκέψεις στο ΕΞΩΤΕΡΙΚΟ στο πλαίσιο εγκεκριμένων εκπαιδευτικών προγραμμάτων σχολικών δραστηριοτήτων',
+        'Εκπαιδευτική εκδρομή στο εσωτερικό',
+        'Εκπαιδευτική εκδρομή στο εξωτερικό',
+        'Διδακτική επίσκεψη',
+        'Επίσκεψη στη Βουλή των Ελλήνων',
+        'Συμμετοχή μαθητών/τριών σε διαγωνισμούς/εκδηλώσεις εσωτερικού',
+        ExcursionService::ARTICLE_11_GENERAL_TITLE,
+        'Μετακίνηση εκπαιδευτικών με πρόγραμμα ERASMUS+',
+        'Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+',
     ];
 
     foreach ($types as $type) {
@@ -25,14 +37,14 @@ it('returns empty array for unknown type', function (): void {
 });
 
 it('includes general fields for peripatos', function (): void {
-    $sections = $this->fieldMap->getSections('peripatos');
+    $sections = $this->fieldMap->getSections('Σχολικός Περίπατος');
 
     expect($sections)->toHaveKey('general');
     expect($sections['general'])->toHaveKeys(['ar_prajis_syllogou', 'a_arithmos', 'proorismos', 'metaforika_mesa']);
 });
 
 it('includes date fields for peripatos with single date', function (): void {
-    $sections = $this->fieldMap->getSections('peripatos');
+    $sections = $this->fieldMap->getSections('Σχολικός Περίπατος');
 
     expect($sections)->toHaveKey('dates');
     expect($sections['dates'])->toHaveKey('hmera_ekdromis_anaxorisis');
@@ -40,13 +52,13 @@ it('includes date fields for peripatos with single date', function (): void {
 });
 
 it('does not include participation section for peripatos', function (): void {
-    $sections = $this->fieldMap->getSections('peripatos');
+    $sections = $this->fieldMap->getSections('Σχολικός Περίπατος');
 
     expect($sections)->not->toHaveKey('participation');
 });
 
 it('includes general fields for hmerisiaxoris', function (): void {
-    $sections = $this->fieldMap->getSections('hmerisiaxoris');
+    $sections = $this->fieldMap->getSections('Ημερήσια δίχως διανυκτέρευση');
 
     expect($sections['general'])->toHaveKeys([
         'ar_prajis_syllogou', 'a_arithmos', 'proorismos', 'onoma_praktoreio', 'metaforika_mesa',
@@ -54,26 +66,26 @@ it('includes general fields for hmerisiaxoris', function (): void {
 });
 
 it('includes participation fields for hmerisiaxoris', function (): void {
-    $sections = $this->fieldMap->getSections('hmerisiaxoris');
+    $sections = $this->fieldMap->getSections('Ημερήσια δίχως διανυκτέρευση');
 
     expect($sections)->toHaveKey('participation');
     expect($sections['participation'])->toHaveKeys(['ar_mathiton', 'ar_metakinoumenon', 'plithos_synodoi']);
 });
 
 it('includes multi-day date fields for pollesesjot', function (): void {
-    $sections = $this->fieldMap->getSections('pollesesjot');
+    $sections = $this->fieldMap->getSections('Πολυήμερη τελευταίας τάξης στο εξωτερικό');
 
     expect($sections['dates'])->toHaveKeys(['hmera_ekdromis_anaxorisis', 'hmera_epistrofis', 'diarkeia_hmeres']);
 });
 
 it('includes onoma_arxigos in participation for pollesesjot', function (): void {
-    $sections = $this->fieldMap->getSections('pollesesjot');
+    $sections = $this->fieldMap->getSections('Πολυήμερη τελευταίας τάξης στο εξωτερικό');
 
     expect($sections['participation'])->toHaveKey('onoma_arxigos');
 });
 
 it('includes all time fields for ekp_exotiko', function (): void {
-    $sections = $this->fieldMap->getSections('ekp_exotiko');
+    $sections = $this->fieldMap->getSections('Εκπαιδευτική εκδρομή στο εξωτερικό');
 
     expect($sections['dates'])->toHaveKeys([
         'hmera_ekdromis_anaxorisis', 'hmera_epistrofis', 'diarkeia_hmeres',
@@ -82,13 +94,13 @@ it('includes all time fields for ekp_exotiko', function (): void {
 });
 
 it('includes insurance and agency fields for ekp_exotiko', function (): void {
-    $sections = $this->fieldMap->getSections('ekp_exotiko');
+    $sections = $this->fieldMap->getSections('Εκπαιδευτική εκδρομή στο εξωτερικό');
 
     expect($sections['general'])->toHaveKeys(['asf_symbolaio', 'praji_epilogi_praktoreiou', 'ar_pr_anartisisprok']);
 });
 
 it('includes program fields for programma_esoteriko', function (): void {
-    $sections = $this->fieldMap->getSections('programma_esoteriko');
+    $sections = $this->fieldMap->getSections('Εκπαιδευτική επίσκεψη μέσω προγράμματος(περιβαλλοντικό/πολιτισμικό) στο εσωτερικό');
 
     expect($sections['general'])->toHaveKeys([
         'eidos_programmatos', 'titlos_programmatos', 'ar_pr_egrisis_programmatosdde',
@@ -96,7 +108,7 @@ it('includes program fields for programma_esoteriko', function (): void {
 });
 
 it('includes erasmus-specific fields for erasmus2', function (): void {
-    $sections = $this->fieldMap->getSections('erasmus2');
+    $sections = $this->fieldMap->getSections('Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+');
 
     expect($sections['general'])->toHaveKeys([
         'erasmus_ar_simbasis', 'erasmus_ar_prajis_syllogou_sigrotisi',
@@ -106,7 +118,7 @@ it('includes erasmus-specific fields for erasmus2', function (): void {
 });
 
 it('includes erasmus list fields in participation for erasmus2', function (): void {
-    $sections = $this->fieldMap->getSections('erasmus2');
+    $sections = $this->fieldMap->getSections('Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+');
 
     expect($sections['participation'])->toHaveKeys([
         'plithos_synodoi', 'onoma_arxigos',
@@ -116,25 +128,25 @@ it('includes erasmus list fields in participation for erasmus2', function (): vo
 });
 
 it('includes mathimata for ekp_esoteriko general section', function (): void {
-    $sections = $this->fieldMap->getSections('ekp_esoteriko');
+    $sections = $this->fieldMap->getSections('Εκπαιδευτική εκδρομή στο εσωτερικό');
 
     expect($sections['general'])->toHaveKey('mathimata');
 });
 
 it('includes tmimata in participation for ekp_esoteriko', function (): void {
-    $sections = $this->fieldMap->getSections('ekp_esoteriko');
+    $sections = $this->fieldMap->getSections('Εκπαιδευτική εκδρομή στο εσωτερικό');
 
     expect($sections['participation'])->toHaveKey('tmimata');
 });
 
 it('includes tmimata in participation for didaktikes', function (): void {
-    $sections = $this->fieldMap->getSections('didaktikes');
+    $sections = $this->fieldMap->getSections('Διδακτική επίσκεψη');
 
     expect($sections['participation'])->toHaveKey('tmimata');
 });
 
 it('does not include multi-day dates for didaktikes', function (): void {
-    $sections = $this->fieldMap->getSections('didaktikes');
+    $sections = $this->fieldMap->getSections('Διδακτική επίσκεψη');
 
     expect($sections['dates'])->not->toHaveKey('hmera_epistrofis');
     expect($sections['dates'])->not->toHaveKey('diarkeia_hmeres');
@@ -183,22 +195,22 @@ it('identifies time fields correctly', function (): void {
 });
 
 it('checks section existence correctly', function (): void {
-    expect($this->fieldMap->hasSection('peripatos', 'general'))->toBeTrue();
-    expect($this->fieldMap->hasSection('peripatos', 'dates'))->toBeTrue();
-    expect($this->fieldMap->hasSection('peripatos', 'participation'))->toBeFalse();
+    expect($this->fieldMap->hasSection('Σχολικός Περίπατος', 'general'))->toBeTrue();
+    expect($this->fieldMap->hasSection('Σχολικός Περίπατος', 'dates'))->toBeTrue();
+    expect($this->fieldMap->hasSection('Σχολικός Περίπατος', 'participation'))->toBeFalse();
     expect($this->fieldMap->hasSection('unknown', 'general'))->toBeFalse();
 });
 
 it('returns types with sections mapping', function (): void {
     $mapping = $this->fieldMap->getTypesWithSections();
 
-    expect($mapping)->toHaveKey('peripatos');
-    expect($mapping['peripatos'])->toContain('general');
-    expect($mapping['peripatos'])->toContain('dates');
+    expect($mapping)->toHaveKey('Σχολικός Περίπατος');
+    expect($mapping['Σχολικός Περίπατος'])->toContain('general');
+    expect($mapping['Σχολικός Περίπατος'])->toContain('dates');
 });
 
 it('returns correct required fields for peripatos', function (): void {
-    $required = $this->fieldMap->getRequiredFields('peripatos');
+    $required = $this->fieldMap->getRequiredFields('Σχολικός Περίπατος');
 
     expect($required)->toContain('proorismos');
     expect($required)->toContain('hmera_ekdromis_anaxorisis');
@@ -207,7 +219,7 @@ it('returns correct required fields for peripatos', function (): void {
 });
 
 it('returns correct required fields for hmerisiaxoris', function (): void {
-    $required = $this->fieldMap->getRequiredFields('hmerisiaxoris');
+    $required = $this->fieldMap->getRequiredFields('Ημερήσια δίχως διανυκτέρευση');
 
     expect($required)->toContain('ar_mathiton');
     expect($required)->toContain('ar_metakinoumenon');
@@ -215,7 +227,7 @@ it('returns correct required fields for hmerisiaxoris', function (): void {
 });
 
 it('returns validation rules for peripatos', function (): void {
-    $rules = $this->fieldMap->getValidationRules('peripatos');
+    $rules = $this->fieldMap->getValidationRules('Σχολικός Περίπατος');
 
     expect($rules)->toHaveKey('eidos_ekdromis');
     expect($rules)->toHaveKey('proorismos');
@@ -225,20 +237,20 @@ it('returns validation rules for peripatos', function (): void {
 });
 
 it('returns validation rules for erasmus2 with erasmus fields', function (): void {
-    $rules = $this->fieldMap->getValidationRules('erasmus2');
+    $rules = $this->fieldMap->getValidationRules('Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+');
 
     expect($rules)->toHaveKey('erasmus_ar_simbasis');
     expect($rules)->toHaveKey('erasmus_lista_kathig_kaieidikotita');
 });
 
 it('makes date fields required in validation rules when applicable', function (): void {
-    $rules = $this->fieldMap->getValidationRules('peripatos');
+    $rules = $this->fieldMap->getValidationRules('Σχολικός Περίπατος');
 
     expect($rules['hmera_ekdromis_anaxorisis'])->toContain('required');
 });
 
 it('makes core participation fields required in validation', function (): void {
-    $rules = $this->fieldMap->getValidationRules('ekp_exotiko');
+    $rules = $this->fieldMap->getValidationRules('Εκπαιδευτικές επισκέψεις στο ΕΞΩΤΕΡΙΚΟ στο πλαίσιο εγκεκριμένων εκπαιδευτικών προγραμμάτων σχολικών δραστηριοτήτων');
 
     expect($rules['ar_metakinoumenon'])->toContain('required');
     expect($rules['plithos_synodoi'])->toContain('required');

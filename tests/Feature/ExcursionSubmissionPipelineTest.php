@@ -13,6 +13,8 @@ use App\Services\FileService;
 use App\Services\PdfService;
 use App\Services\ProtocolService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Mockery;
 use Tests\TestCase;
@@ -76,7 +78,7 @@ class ExcursionSubmissionPipelineTest extends TestCase
 
         // Check if PDF was generated (should return filename)
         $this->assertIsString($result[0]);
-        $this->assertStringContainsString('F_', $result[0]);
+        $this->assertStringContainsString('A_', $result[0]);
         $this->assertStringContainsString('.pdf', $result[0]);
     }
 
@@ -103,7 +105,7 @@ class ExcursionSubmissionPipelineTest extends TestCase
         $this->excursion->ar_prot_sxoleiou = '';
         $this->excursion->save();
         $missing = $service->validateSubmissionRequirements($this->excursion);
-        $this->assertContains('ar_prot_sxoleiou', $missing);
+        $this->assertContains('αριθμός πρωτοκόλλου σχολείου', $missing);
     }
 
     public function test_excursion_can_be_submitted(): void
@@ -134,16 +136,34 @@ class ExcursionSubmissionPipelineTest extends TestCase
         $this->assertEquals($protocolNumber, $submitted->ar_prot);
     }
 
-    public function test_protocol_service_requires_credentials(): void
+    public function test_protocol_service_does_not_log_in_without_credentials(): void
     {
-        $protocolService = new ProtocolService;
+        $baseUrl = 'https://protocol.example.test/protocol';
+        config([
+            'ekdromes.eprotocol_base_url' => $baseUrl,
+            'ekdromes.eprotocol_username' => '',
+            'ekdromes.eprotocol_password' => '',
+        ]);
 
-        // Without credentials, submission should fail
-        // We're testing the structure, not the actual HTTP call
-        $result = $protocolService->submitToProtocol($this->excursion, []);
+        Http::preventStrayRequests();
+        Http::fake([
+            $baseUrl.'/index.php' => Http::response('', 200),
+        ]);
 
-        // Should return null if credentials are not configured
+        Storage::fake('local');
+        $mainFile = $this->excursion->id.'A_transmittal.pdf';
+        Storage::disk('local')->put(
+            'arxeia/'.$this->year->sxoliko_etos.'/'.$this->school->kodikos_sxoleiou.'/'.$mainFile,
+            'transmittal contents'
+        );
+
+        $result = (new ProtocolService)->submitToProtocol($this->excursion, [$mainFile]);
+
         $this->assertNull($result);
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+            && $request->url() === $baseUrl.'/index.php'
+        );
     }
 
     public function test_submission_pipeline_validation_flow(): void
@@ -177,13 +197,11 @@ class ExcursionSubmissionPipelineTest extends TestCase
             ->once()
             ->with($this->excursion)
             ->andReturn(['document.pdf']);
+        $fileService->shouldReceive('makeFilesFinal')
+            ->once()
+            ->with($this->excursion);
 
         $pdfService = Mockery::mock(PdfService::class);
-        $pdfService->shouldReceive('generateExcursionFiles')
-            ->once()
-            ->with($this->excursion)
-            ->andReturn(['document.pdf']);
-
         $protocolService = Mockery::mock(ProtocolService::class);
         $protocolService->shouldNotReceive('submitToProtocol');
 
