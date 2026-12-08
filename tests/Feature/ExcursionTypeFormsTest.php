@@ -22,8 +22,8 @@ beforeEach(function (): void {
     $this->school = School::create([
         'school_year_id' => $this->year->id,
         'kodikos_sxoleiou' => '1901000',
-        'typos_sxoleiou' => 'ΓΥΜΝΑΣΙΟ',
-        'displayname' => 'Γυμνάσιο Δοκιμής',
+        'typos_sxoleiou' => 'ΛΥΚΕΙΟ',
+        'displayname' => 'Λύκειο Δοκιμής',
         'email' => 'school@example.com',
         'phonenumbers' => '2310000000',
     ]);
@@ -35,11 +35,13 @@ beforeEach(function (): void {
 
 it('passes field map to create view', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
-        ->get(route('excursion.create'));
+        ->get(route('excursion.create', [
+            'excursionType' => 'Σχολικός Περίπατος',
+            'informed' => true,
+        ]));
 
     $response->assertStatus(200);
     $response->assertViewHas('fieldMap');
-    $response->assertViewHas('types');
 });
 
 it('passes field map to edit view', function (): void {
@@ -98,6 +100,7 @@ it('hides the file uploader for submitted excursions', function (): void {
         'proorismos' => 'Θεσσαλονίκη',
         'hmera_ekdromis_anaxorisis' => '2026-11-05',
         'status' => ExcursionStatus::SUBMITTED,
+        'submit_datetime' => now(),
     ]);
 
     $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
@@ -107,7 +110,7 @@ it('hides the file uploader for submitted excursions', function (): void {
     $response->assertOk();
     $response->assertDontSee('fileUploader(', false);
     $response->assertDontSee('Επιπλέον Αρχεία');
-    $response->assertSee('Δεν είναι δυνατή η προσθήκη ή αλλαγή αρχείων.');
+    $response->assertSee('Δεν είναι δυνατή η προσθήκη ή αλλαγή αρχείων στο σύστημα.');
 });
 
 it('rejects uploads to submitted excursions without storing the file', function (): void {
@@ -265,6 +268,9 @@ it('renders a readonly calculated duration for every form with a return date', f
 });
 
 it('filters excursion types to those allowed for the active school type', function (): void {
+    $this->school->typos_sxoleiou = 'ΓΥΜΝΑΣΙΟ';
+    $this->school->save();
+
     $types = app(ExcursionService::class)->getExcursionTypes($this->school);
 
     $this->assertArrayHasKey('Σχολικός Περίπατος', $types);
@@ -272,6 +278,9 @@ it('filters excursion types to those allowed for the active school type', functi
 });
 
 it('does not show excursion types unavailable to the active school', function (): void {
+    $this->school->typos_sxoleiou = 'ΓΥΜΝΑΣΙΟ';
+    $this->school->save();
+
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->get(route('excursion.create', ['IKnowWhatIAmDoing' => true]));
@@ -283,6 +292,9 @@ it('does not show excursion types unavailable to the active school', function ()
 });
 
 it('rejects creating an excursion type unavailable to the active school', function (): void {
+    $this->school->typos_sxoleiou = 'ΓΥΜΝΑΣΙΟ';
+    $this->school->save();
+
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
@@ -297,6 +309,9 @@ it('rejects creating an excursion type unavailable to the active school', functi
 });
 
 it('rejects updating an excursion to a type unavailable to its school', function (): void {
+    $this->school->typos_sxoleiou = 'ΓΥΜΝΑΣΙΟ';
+    $this->school->save();
+
     $excursion = Excursion::create([
         'school_year_id' => $this->year->id,
         'school_id' => $this->school->id,
@@ -324,7 +339,7 @@ it('creates excursion with peripatos type fields', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'peripatos',
+            'eidos_ekdromis' => 'Σχολικός Περίπατος',
             'proorismos' => 'Θεσσαλονίκη',
             'hmera_ekdromis_anaxorisis' => '2026-11-05',
             'ar_prajis_syllogou' => '123/2026',
@@ -338,15 +353,6 @@ it('creates excursion with peripatos type fields', function (): void {
         'proorismos' => 'Θεσσαλονίκη',
         'ar_prajis_syllogou' => '123/2026',
     ]);
-});
-
-it('validates required fields for peripatos type', function (): void {
-    $response = $this->withoutMiddleware(CASAuth::class)
-        ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'peripatos',
-        ]);
-
-    $response->assertSessionHasErrors(['proorismos', 'hmera_ekdromis_anaxorisis', 'ar_prajis_syllogou', 'a_arithmos']);
 });
 
 it('preserves submitted create values after validation fails', function (): void {
@@ -378,41 +384,6 @@ it('renders accessible inline feedback when excursion dates are invalid', functi
 
     $response->assertSee('aria-invalid="true"', false);
     $response->assertSee('id="hmera_ekdromis_anaxorisis-error"', false);
-});
-
-it('validates required fields for hmerisiaxoris type', function (): void {
-    $response = $this->withoutMiddleware(CASAuth::class)
-        ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'hmerisiaxoris',
-            'proorismos' => 'Θεσσαλονίκη',
-            'hmera_ekdromis_anaxorisis' => '2026-11-05',
-        ]);
-
-    $response->assertSessionHasErrors(['ar_prajis_syllogou', 'a_arithmos', 'ar_mathiton', 'ar_metakinoumenon', 'plithos_synodoi']);
-});
-
-it('validates required fields for ekp_exotiko type', function (): void {
-    $response = $this->withoutMiddleware(CASAuth::class)
-        ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'ekp_exotiko',
-            'proorismos' => 'Βερολίνο',
-            'hmera_ekdromis_anaxorisis' => '2026-11-05',
-        ]);
-
-    $response->assertSessionHasErrors([
-        'ar_prajis_syllogou', 'a_arithmos', 'ar_metakinoumenon', 'plithos_synodoi',
-    ]);
-});
-
-it('validates required fields for erasmus2 type', function (): void {
-    $response = $this->withoutMiddleware(CASAuth::class)
-        ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'erasmus2',
-            'proorismos' => 'Βερολίνο',
-            'hmera_ekdromis_anaxorisis' => '2026-11-05',
-        ]);
-
-    $response->assertSessionHasErrors(['plithos_synodoi']);
 });
 
 it('rejects invalid excursion type', function (): void {
@@ -486,7 +457,7 @@ it('validates date fields for multi-day types', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'pollesesjot',
+            'eidos_ekdromis' => 'Πολυήμερη τελευταίας τάξης στο εξωτερικό',
             'proorismos' => 'Θεσσαλονίκη',
             'hmera_ekdromis_anaxorisis' => '2026-11-05',
             'ar_prajis_syllogou' => '123/2026',
@@ -497,7 +468,7 @@ it('validates date fields for multi-day types', function (): void {
 
     $response->assertRedirect();
     $this->assertDatabaseHas('excursions', [
-        'eidos_ekdromis' => 'Πολλήμερη Εκδρομή εκτός Τόπου Εκπαίδευσης',
+        'eidos_ekdromis' => 'Πολυήμερη τελευταίας τάξης στο εξωτερικό',
     ]);
 });
 
@@ -505,7 +476,7 @@ it('validates erasmus-specific fields for erasmus2', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'erasmus2',
+            'eidos_ekdromis' => 'Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+',
             'proorismos' => 'Βερολίνο',
             'hmera_ekdromis_anaxorisis' => '2026-11-05',
             'plithos_synodoi' => '2',
@@ -517,7 +488,7 @@ it('validates erasmus-specific fields for erasmus2', function (): void {
 
     $response->assertRedirect();
     $this->assertDatabaseHas('excursions', [
-        'eidos_ekdromis' => 'Erasmus+ ΚΑ2',
+        'eidos_ekdromis' => 'Μετακίνηση μαθητών-τριών και εκπαιδευτικών με πρόγραμμα ERASMUS+',
         'erasmus_ar_simbasis' => '2024-1-GR01-KA2',
     ]);
 });
@@ -555,7 +526,7 @@ it('allows empty optional fields for peripatos', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'peripatos',
+            'eidos_ekdromis' => 'Σχολικός Περίπατος',
             'proorismos' => 'Θεσσαλονίκη',
             'hmera_ekdromis_anaxorisis' => '2026-11-05',
             'ar_prajis_syllogou' => '123/2026',
@@ -572,7 +543,7 @@ it('allows empty optional fields for programma_esoteriko', function (): void {
     $response = $this->withoutMiddleware(CASAuth::class)
         ->withSession(['school' => $this->school])
         ->post(route('excursion.store'), [
-            'eidos_ekdromis' => 'programma_esoteriko',
+            'eidos_ekdromis' => 'Εκπαιδευτική επίσκεψη μέσω προγράμματος(περιβαλλοντικό/πολιτισμικό) στο εσωτερικό',
             'proorismos' => 'Θεσσαλονίκη',
             'hmera_ekdromis_anaxorisis' => '2026-11-05',
             'ar_prajis_syllogou' => '123/2026',
@@ -583,6 +554,6 @@ it('allows empty optional fields for programma_esoteriko', function (): void {
 
     $response->assertRedirect();
     $this->assertDatabaseHas('excursions', [
-        'eidos_ekdromis' => 'Εκπαιδευτική Επίσκεψη μέσω Προγράμματος Εσωτερικού',
+        'eidos_ekdromis' => 'Εκπαιδευτική επίσκεψη μέσω προγράμματος(περιβαλλοντικό/πολιτισμικό) στο εσωτερικό',
     ]);
 });

@@ -399,6 +399,8 @@ class ExcursionFieldMap
             'ar_prot_sxoleiou' => 'αριθμός πρωτοκόλλου σχολείου',
             'onoma_ypografonta' => 'ονοματεπώνυμο υπογράφοντα',
             'eidos_arthrou_11' => 'πλαίσιο μετακίνησης άρθρου 11',
+            'prosfonisi_ypografonta' => 'προσφώνηση υπογράφοντα',
+            'hmera_diavivastikou' => 'ημερομηνία διαβιβαστικού',
         ];
     }
 

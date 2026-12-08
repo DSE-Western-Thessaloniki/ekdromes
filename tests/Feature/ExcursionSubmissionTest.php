@@ -47,9 +47,9 @@ class ExcursionSubmissionTest extends TestCase
         $service = new ExcursionService;
         $missing = $service->validateSubmissionRequirements($excursion);
 
-        $this->assertContains('ar_prot_sxoleiou', $missing);
-        $this->assertContains('onoma_ypografonta', $missing);
-        $this->assertContains('prosfonisi_ypografonta', $missing);
-        $this->assertContains('hmera_diavivastikou', $missing);
+        $this->assertContains('αριθμός πρωτοκόλλου σχολείου', $missing);
+        $this->assertContains('ονοματεπώνυμο υπογράφοντα', $missing);
+        $this->assertContains('προσφώνηση υπογράφοντα', $missing);
+        $this->assertContains('ημερομηνία διαβιβαστικού', $missing);
     }
 }
