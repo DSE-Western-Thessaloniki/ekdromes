@@ -6,7 +6,7 @@ use App\Http\Middleware\EnsureCasAccountHasAccess;
 use Illuminate\Support\Facades\Route;
 use Subfission\Cas\Middleware\CASAuth;
 
-Route::middleware([CASAuth::class, EnsureCasAccountHasAccess::class])
+Route::middleware(['web', CASAuth::class, EnsureCasAccountHasAccess::class])
     ->prefix('v1')
     ->group(function (): void {
         Route::post('search', ExcursionSearchController::class)->name('api.excursion.search');

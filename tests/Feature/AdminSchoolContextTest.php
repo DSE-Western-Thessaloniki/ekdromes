@@ -176,6 +176,14 @@ class AdminSchoolContextTest extends TestCase
         $response->assertJsonPath('data.0.school.id', $this->school2->id);
     }
 
+    public function test_admin_excursion_search_has_session_support_for_school_selection(): void
+    {
+        $route = app('router')->getRoutes()->getByName('api.excursion.search');
+
+        $this->assertNotNull($route);
+        $this->assertContains('web', $route->gatherMiddleware());
+    }
+
     public function test_admin_dashboard_renders_search_controls_for_the_excursion_list(): void
     {
         $response = $this->withoutMiddleware([CASAuth::class, EnsureCasAccountHasAccess::class])
